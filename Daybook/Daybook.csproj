@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Daybook</RootNamespace>
+    <Product>拾日 · Daybook</Product>
+    <Description>拾日 · 离线电子记事本</Description>
+    <Company>Daybook contributors</Company>
+    <ApplicationIcon>journal.ico</ApplicationIcon>
+
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <DebugType>none</DebugType>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="journal.ico" />
+    <InternalsVisibleTo Include="Checks" />
+  </ItemGroup>
+</Project>

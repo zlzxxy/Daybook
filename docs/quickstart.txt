@@ -1,0 +1,17 @@
+拾日 · Daybook 1.0.0
+
+适用于 Windows x64，已包含 .NET 运行时。解压后双击 Daybook.exe 即可使用。
+无需登录。笔记保存在 %LOCALAPPDATA%\Daybook\days，按日历日期整理。
+
+Ctrl + S 或 Ctrl + Enter   保存到本机
+Ctrl + K                  搜索笔记
+Ctrl + T                  回到今天
+
+点“导出当天”生成 Markdown 文件。左下角“存储与导出”可以导出全部笔记、打开本地文件夹，也能选择连接自己的 GitHub 私有仓库。
+连接后只在点击“提交当天”时上传。未保存的最后一条输入也会加入当天的提交。
+本机记录和导出文件是明文。换电脑前请先关闭程序并备份整个 days 目录。
+
+项目与使用说明  https://github.com/zlzxxy/Daybook
+私有备份指南    https://github.com/zlzxxy/Daybook/blob/main/docs/github.md
+
+程序基于 MIT 许可发布，未进行 Windows 代码签名。运行库许可及第三方声明见 licenses 目录。

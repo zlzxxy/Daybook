@@ -1,0 +1,238 @@
+<Window x:Class="Daybook.MainWindow" x:Name="Shell"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:chrome="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ Title="拾日 · Daybook" Icon="journal.ico" Width="1060" Height="733" MinWidth="920" MinHeight="630"
+ FontFamily="Microsoft YaHei UI" FontSize="14" WindowStartupLocation="CenterScreen"
+ UseLayoutRounding="True" SnapsToDevicePixels="True" WindowStyle="None" Background="White"
+ PreviewKeyDown="OnKey" StateChanged="OnState" Closing="OnClosing">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <ResourceDictionary Source="Theme.xaml"/>
+  </Window.Resources>
+  <Border x:Name="Frame" BorderBrush="#CCD9D3" BorderThickness="1" TextElement.Foreground="{StaticResource Ink}">
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border Background="#EFF5F1" BorderBrush="#E1EBE5" BorderThickness="0,0,1,0">
+        <Grid Margin="22,0,22,17">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="88"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
+            <Viewbox Width="40" Height="40">
+              <Canvas Width="64" Height="64">
+                <Rectangle Width="64" Height="64" RadiusX="16" RadiusY="16" Fill="{StaticResource Green}"/>
+                <Ellipse Canvas.Left="24" Canvas.Top="10" Width="16" Height="16" Fill="#FFCC68"/>
+                <Path Fill="#F5FCF8" Data="M10,24 Q21,23 30,30 L30,52 Q20,45 10,46 Z M54,24 Q43,23 34,30 L34,52 Q44,45 54,46 Z"/>
+              </Canvas>
+            </Viewbox>
+            <TextBlock Margin="12,-2,0,0" FontSize="22" FontWeight="Bold" Foreground="#123F33" Text="拾日"/>
+            <TextBlock Margin="9,2,0,0" FontFamily="Segoe UI" FontSize="17" FontWeight="SemiBold" Foreground="#467364" Text="Daybook"/>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Margin="0,9,0,0">
+            <Grid Margin="5,0,-2,10">
+              <TextBlock x:Name="MonthHeading" FontSize="16" FontWeight="SemiBold"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Tiny}" Click="PreviousMonth" ToolTip="上个月"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE76B;"/></Button>
+                <Button Style="{StaticResource Tiny}" Click="NextMonth" ToolTip="下个月"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE76C;"/></Button>
+              </StackPanel>
+            </Grid>
+            <UniformGrid x:Name="WeekGrid" Columns="7" Rows="1" Height="29"/>
+            <UniformGrid x:Name="DaysGrid" Columns="7" Rows="6" Height="204"/>
+            <Button x:Name="TodayBtn" Click="JumpToday" Content="回到今天" Padding="0,6" FontSize="13" Foreground="{StaticResource Green}"
+              Background="#FAFCFA" BorderBrush="#D8E5DD" BorderThickness="1" Margin="3,10,3,0" ToolTip="回到今天（Ctrl + T）"/>
+          </StackPanel>
+          <StackPanel Grid.Row="2" Margin="6,22,6,0">
+            <Border Height="1" Background="#D7E5DC"/>
+            <TextBlock Text="本月概览" FontSize="13" FontWeight="SemiBold" Foreground="#456456" Margin="0,15,0,10"/>
+            <UniformGrid Columns="2" Rows="1">
+              <StackPanel>
+                <TextBlock x:Name="DaysCount" FontFamily="Segoe UI" FontSize="25" FontWeight="SemiBold" Foreground="{StaticResource Green}"/>
+                <TextBlock Text="记录天数" FontSize="12" Foreground="{StaticResource Sub}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <StackPanel Margin="16,0,0,0">
+                <TextBlock x:Name="EntryCount" FontFamily="Segoe UI" FontSize="25" FontWeight="SemiBold" Foreground="{StaticResource Green}"/>
+                <TextBlock Text="笔记总数" FontSize="12" Foreground="{StaticResource Sub}" Margin="0,3,0,0"/>
+              </StackPanel>
+            </UniformGrid>
+          </StackPanel>
+          <Button x:Name="SettingsButton" Grid.Row="4" Click="ShowSync" HorizontalContentAlignment="Stretch" Padding="9,11" Margin="-4,0,-4,0" ToolTip="导出 Markdown、打开笔记目录或连接 GitHub">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Glyph}" FontSize="22" Text="&#xE713;" Foreground="{StaticResource Green}"/>
+              <StackPanel Grid.Column="1" Margin="8,0,3,0">
+                <TextBlock Text="存储与导出" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock x:Name="StorageSummary" Text="仅保存在本机" FontSize="12" Foreground="{StaticResource Sub}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Style="{StaticResource Glyph}" FontSize="12" Foreground="{StaticResource Sub}" Text="&#xE76C;"/>
+            </Grid>
+          </Button>
+        </Grid>
+      </Border>
+      <Grid Grid.Column="1" Margin="36,45,36,22">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="Heading" FontSize="29" FontWeight="Bold"/>
+            <TextBlock x:Name="WeekDay" Margin="14,7,0,0" FontSize="15" Foreground="{StaticResource Sub}"/>
+            <Border x:Name="DayBadge" Margin="12,6,0,0" Background="{StaticResource Pale}" CornerRadius="6" Padding="9,4" VerticalAlignment="Center">
+              <TextBlock x:Name="RelativeDay" Text="今天" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Green}"/>
+            </Border>
+          </StackPanel>
+          <Button HorizontalAlignment="Right" Click="ShowSearch" Height="36" Background="#F5F7F6" Padding="12,0" ToolTip="搜索全部笔记（Ctrl + K）">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="14" Foreground="#597268"/>
+              <TextBlock Foreground="{StaticResource Sub}" FontSize="13" Text="搜索笔记" Margin="9,0,18,0"/>
+              <Border CornerRadius="4" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="5,1">
+                <TextBlock FontFamily="Segoe UI" FontSize="11" Text="Ctrl K" Foreground="#6C8076"/>
+              </Border>
+            </StackPanel>
+          </Button>
+        </Grid>
+        <StackPanel Grid.Row="1">
+          <Grid x:Name="EditBand" Visibility="Collapsed" Margin="0,10,0,-10">
+            <TextBlock Text="编辑笔记" Foreground="{StaticResource Green}" FontSize="13"/>
+            <Button HorizontalAlignment="Right" Click="CancelEdit" Content="取消编辑" FontSize="13" Foreground="{StaticResource Sub}" Padding="6,3"/>
+          </Grid>
+          <Grid Margin="0,22,0,0">
+            <Border Background="White" CornerRadius="15" IsHitTestVisible="False">
+              <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Opacity=".06" Color="#154231"/></Border.Effect>
+            </Border>
+            <Border x:Name="EditorFrame" Background="White" CornerRadius="15" BorderBrush="#CDDDD5" BorderThickness="1">
+            <Grid Margin="17,16,17,14">
+              <Grid.RowDefinitions><RowDefinition Height="108"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <TextBlock x:Name="Hint" Text="今天做了什么？" Margin="3,1,0,0" FontSize="16" VerticalAlignment="Top" Foreground="#85988F" IsHitTestVisible="False"/>
+              <TextBox x:Name="Editor" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontSize="16"
+                Padding="1,0,1,2" TextChanged="InputChanged" GotKeyboardFocus="FocusChanged" LostKeyboardFocus="FocusChanged"
+                TextBlock.LineHeight="26" ToolTip="按 Enter 换行，Ctrl + Enter 存到本机"/>
+              <Grid Grid.Row="1" Margin="0,10,0,0">
+                <StackPanel x:Name="Categories" Orientation="Horizontal" VerticalAlignment="Center"/>
+                <Button x:Name="SaveButton" Style="{StaticResource Primary}" HorizontalAlignment="Right" Click="SaveClicked" ToolTip="仅保存到本机（Ctrl + Enter）"
+                  Background="{StaticResource Green}" Foreground="White">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="SaveIcon" Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="14" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="SaveText" Text="保存笔记"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Grid>
+            </Border>
+          </Grid>
+          <TextBlock x:Name="Warning" Margin="2,9,2,0" Foreground="#A64722" FontSize="13" TextWrapping="Wrap" Visibility="Collapsed"/>
+        </StackPanel>
+        <Grid Grid.Row="2" Margin="0,18,0,13">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="当天笔记" FontSize="17" FontWeight="SemiBold"/>
+            <Border Margin="10,1,0,0" Padding="8,1" Background="#EEF3F0" CornerRadius="7" VerticalAlignment="Center">
+              <TextBlock x:Name="Count" FontSize="13" Foreground="#506D60" FontFamily="Segoe UI" FontWeight="SemiBold"/>
+            </Border>
+          </StackPanel>
+          <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button x:Name="StatusButton" Click="ShowSync" Padding="9,5" Margin="0,0,9,0">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="StatusIcon" Style="{StaticResource Glyph}" FontSize="14" Margin="0,1,6,0"/>
+                <TextBlock x:Name="Status" FontSize="12"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="SubmitButton" Style="{StaticResource Primary}" Background="{StaticResource Pale}" Foreground="{StaticResource Green}" Click="SubmitClick" ToolTipService.ShowOnDisabled="True">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="SubmitIcon" Style="{StaticResource Glyph}" Text="&#xE898;" FontSize="15" Margin="0,0,8,0"/>
+                <TextBlock x:Name="SubmitText" Text="提交当天"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="3">
+          <Border Height="1" Background="#E9EFEB" VerticalAlignment="Top"/>
+          <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <Image Width="170" Height="105" Source="{StaticResource BookArt}" Margin="0,0,0,15"/>
+            <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" Text="今天还没有记录" FontSize="16" FontWeight="SemiBold" Foreground="#425B50"/>
+            <TextBlock x:Name="EmptyHelp" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="13" Foreground="#72857D" Text="按 Ctrl + Enter 添加记录，写完后一次提交"/>
+          </StackPanel>
+          <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,2,-12,0">
+            <StackPanel x:Name="Rows" Margin="0,0,12,0"/>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+      <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+        <Button Style="{StaticResource Caption}" Click="MinimizeClick" Content="&#xE921;" ToolTip="最小化"/>
+        <Button Style="{StaticResource Caption}" Click="MaximizeClick" Content="&#xE922;" ToolTip="最大化 / 还原" x:Name="MaxBtn"/>
+        <Button Style="{StaticResource Caption}" Click="CloseClick" Content="&#xE8BB;" ToolTip="关闭"/>
+      </StackPanel>
+      <Grid Grid.ColumnSpan="2" x:Name="Overlay" Visibility="Collapsed">
+        <Border Background="#55192F26" MouseDown="Dismiss"/>
+        <Border Width="540" Background="White" CornerRadius="17" Padding="25,21,25,25" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel>
+            <Grid Margin="0,0,0,16">
+              <TextBlock x:Name="PanelHeading" FontSize="20" FontWeight="Bold"/>
+              <Button HorizontalAlignment="Right" Style="{StaticResource Tiny}" Click="HidePanel" ToolTip="关闭（Esc）"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="13"/></Button>
+            </Grid>
+            <StackPanel x:Name="SyncPanel">
+              <Border Background="#F1F6F3" CornerRadius="12" Padding="15,13">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="我的笔记" FontSize="15" FontWeight="SemiBold"/>
+                    <Button Content="打开本地文件夹  ↗" Foreground="{StaticResource Green}" Click="OpenFolder" HorizontalAlignment="Right" Padding="3,4" FontSize="12"/>
+                  </Grid>
+                  <TextBlock Text="笔记保存在这台电脑上。导出文件包含明文，请妥善保管。" Margin="0,6,0,13" FontSize="12" Foreground="{StaticResource Sub}" TextWrapping="Wrap"/>
+                  <UniformGrid Columns="2" Rows="1">
+                    <Button Content="导出当天  ·  Markdown" Click="ExportDay" Margin="0,0,5,0" FontSize="13" Background="White" Foreground="{StaticResource Green}" Padding="5,8"/>
+                    <Button Content="导出全部  ·  ZIP" Click="ExportBook" Margin="5,0,0,0" FontSize="13" Background="White" Foreground="{StaticResource Green}" Padding="5,8"/>
+                  </UniformGrid>
+                </StackPanel>
+              </Border>
+              <Grid Margin="1,19,0,6">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock FontSize="15" FontWeight="SemiBold" Text="GitHub 私有备份"/>
+                  <Border CornerRadius="5" Background="#EAF1ED" Padding="7,2" Margin="9,0,0,0">
+                    <TextBlock x:Name="ConnectionBadge" FontSize="11" Foreground="{StaticResource Green}" Text="可选"/>
+                  </Border>
+                </StackPanel>
+                <Button x:Name="OpenLink" Content="查看仓库  ↗" Click="OpenRepository" FontSize="12" Foreground="{StaticResource Green}" Padding="5,3" HorizontalAlignment="Right"/>
+              </Grid>
+              <TextBlock x:Name="SyncDescription" TextWrapping="Wrap" FontSize="13" TextBlock.LineHeight="21" Foreground="{StaticResource Sub}"/>
+              <StackPanel x:Name="SetupPanel" Margin="0,10,0,0">
+                <TextBlock Text="私有仓库  ·  用户名/仓库名" FontSize="12" Foreground="{StaticResource Sub}"/>
+                <Border Background="#F7FAF8" BorderBrush="#CFDED6" BorderThickness="1" Padding="10,8" CornerRadius="7" Margin="0,5,0,10">
+                  <TextBox x:Name="RepoInput" MaxLength="140" ToolTip="只填用户名和仓库名，例如 me/my-notes" AutomationProperties.Name="用户名和仓库名"/>
+                </Border>
+                <TextBlock Text="个人访问令牌  ·  仅授权该仓库 Contents 读写权限" FontSize="12" Foreground="{StaticResource Sub}"/>
+                <Border Background="#F7FAF8" BorderBrush="#CFDED6" BorderThickness="1" Padding="10,8" CornerRadius="7" Margin="0,5,0,10">
+                  <PasswordBox x:Name="TokenInput" MaxLength="512" Background="Transparent" BorderThickness="0" AutomationProperties.Name="GitHub 个人访问令牌"/>
+                </Border>
+                <CheckBox x:Name="Remember" FontSize="12" Foreground="{StaticResource Sub}" VerticalContentAlignment="Center" Content="在这台电脑上记住连接（由 Windows 保护）"/>
+              </StackPanel>
+              <TextBlock x:Name="SyncDetail" Margin="1,8,1,0" TextWrapping="Wrap" FontSize="12" TextBlock.LineHeight="18" Foreground="{StaticResource Sub}"/>
+              <TextBlock x:Name="ConnectError" Margin="1,5,1,0" TextWrapping="Wrap" FontSize="12" Foreground="#A64722" Visibility="Collapsed"/>
+              <Grid Margin="0,15,0,0">
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="DisconnectButton" Content="断开并忘记连接" Click="DisconnectClick" FontSize="13" Foreground="#9E4B30"/>
+                  <Button x:Name="GuideButton" Click="GuideClick" Content="设置指南  ↗" Foreground="{StaticResource Green}" FontSize="13"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                  <Button x:Name="BackButton" Content="返回" Click="HidePanel" Padding="15,8" Margin="0,0,10,0"/>
+                  <Button x:Name="ConnectButton" Style="{StaticResource Primary}" Content="验证并连接" Click="ConnectClick"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+            <StackPanel x:Name="SearchPanel" Visibility="Collapsed">
+              <Border BorderBrush="#A7C9B9" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                <Grid>
+                  <TextBlock x:Name="SearchHint" Text="按内容、分类或日期查找" Foreground="#7C9187" IsHitTestVisible="False" Margin="2,0,0,0"/>
+                  <TextBox x:Name="SearchBox" TextChanged="SearchChanged"/>
+                </Grid>
+              </Border>
+              <TextBlock x:Name="SearchSummary" Margin="0,15,0,8" FontSize="12" Foreground="{StaticResource Sub}"/>
+              <ScrollViewer Height="295" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="Results"/></ScrollViewer>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
