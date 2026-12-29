@@ -250,12 +250,15 @@ public partial class MainWindow : Window
         if (!CanLeave()) return;
         ResetEditor(); Editor.Focus();
     }
-    void ResetEditor()
+    void ResetEditor(bool keepCategory = false)
     {
         editing = null;
         Editor.Clear(); Editor.IsUndoEnabled = false; Editor.IsUndoEnabled = true;
-        category = Journal.Categories[0];
-        DrawCategories();
+        if (!keepCategory)
+        {
+            category = Journal.Categories[0];
+            DrawCategories();
+        }
         ShowPart(EditBand,false);
         ShowPart(Warning,false);
         SaveIcon.Text = "\uE710";
@@ -284,7 +287,7 @@ public partial class MainWindow : Window
             Warn(ex is ArgumentException or InvalidOperationException ? ex.Message : "无法写入本机。请检查磁盘空间和文件夹权限，内容已保留在输入框中。");
             return false;
         }
-        ResetEditor();
+        ResetEditor(keepCategory: true);
         AfterChange();
         return true;
     }

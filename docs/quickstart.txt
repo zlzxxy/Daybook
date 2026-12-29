@@ -1,7 +1,8 @@
-拾日 · Daybook 1.0.0
+拾日 · Daybook 1.0.1
 
 适用于 Windows x64，已包含 .NET 运行时。解压后双击 Daybook.exe 即可使用。
 无需登录。笔记保存在 %LOCALAPPDATA%\Daybook\days，按日历日期整理。
+连续写笔记时，保存后会沿用当前分类。需要换分类时，点击另一个分类即可。
 
 Ctrl + S 或 Ctrl + Enter   保存到本机
 Ctrl + K                  搜索笔记

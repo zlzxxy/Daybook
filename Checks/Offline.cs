@@ -87,11 +87,49 @@ internal static partial class Program
         return hub;
     }
 
+    static void CheckCategoryRetention(string root)
+    {
+        var folder = Path.Combine(root, "category-" + Guid.NewGuid().ToString("N"));
+        var notes = new Journal(folder);
+        var server = new FakeServer();
+        var window = new MainWindow(notes, new GitHub(handler: server));
+        var date = DateOnly.FromDateTime(DateTime.Today);
+        Button Category(string label) => window.Categories.Children.Cast<Button>()
+            .Single(b => (string)b.Content == label);
+        void Save(string text)
+        {
+            window.Editor.Text = text;
+            Click(window.SaveButton);
+        }
+
+        Click(Category("学习"));
+        Save("整理笔记");
+        Save("复习第二章");
+        Check(notes.Get(date).Entries.Select(e => e.Category).SequenceEqual(["学习", "学习"]),
+            "Two consecutive saves keep the selected study category");
+        Check(window.Editor.Text.Length == 0 && Category("学习").FontWeight == FontWeights.SemiBold,
+            "Saving clears the text and keeps the category highlighted");
+        Snapshot(window, Path.Combine(root, "study.png"));
+
+        Click(Category("工作"));
+        Save("准备会议");
+        Save("发送会议纪要");
+        Check(new Journal(folder).Get(date).Entries.Select(e => e.Category)
+            .SequenceEqual(["学习", "学习", "工作", "工作"]),
+            "Changing categories applies to subsequent saves only, including on disk");
+        Click(Category("日常"));
+        Save("买菜");
+        Check(notes.Get(date).Entries.Last().Category == "日常" && server.Requests == 0,
+            "Manually returning to daily works without any upload");
+        window.Close();
+    }
+
     static void RunOffline(string root)
     {
         var folder=Path.Combine(root,"test-"+Guid.NewGuid().ToString("N"));
         var journal=new Journal(folder);
         var app = new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
+        CheckCategoryRetention(root);
         var service = new FakeServer();
         var github = Linked(service);
         var w = new MainWindow(journal,github);
